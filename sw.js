@@ -1,0 +1,5 @@
+const CACHE='kaart-op-zak-v1.0.0-'+self.registration.scope;
+const ASSETS=['./','./index.html','./style.css','./app.js','./codes.js','./qr.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kaart-op-zak-')&&k.endsWith(self.registration.scope)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const request=event.request,u=new URL(request.url);if(request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;event.respondWith((async()=>{const cache=await caches.open(CACHE);if(request.mode==='navigate'){return (await cache.match('./index.html'))||fetch(request)}const cached=await cache.match(request);return cached||fetch(request)})())});
